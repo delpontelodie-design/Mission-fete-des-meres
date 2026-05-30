@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Surprise de la Fête des Mères 🎁</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #ffeaa7;
+            color: #2d3436;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #d63031;
+            text-align: center;
+        }
+
+        .step-container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            margin-top: 20px;
+            box-sizing: border-box;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Étape 1 : Énigme */
+        input[type="text"] {
+            width: 80%;
+            padding: 10px;
+            font-size: 1rem;
+            border: 2px solid #6c5ce7;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        button {
+            background-color: #6c5ce7;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: #5143d9;
+        }
+
+        #error-message {
+            color: #d63031;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        /* Étape 2 : Puzzle */
+        #board {
+            width: 300px;
+            height: 300px;
+            border: 4px solid #6c5ce7;
+            background-color: rgba(0, 0, 0, 0.05);
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-template-rows: repeat(3, 100px);
+            margin: 20px auto;
+            border-radius: 8px;
+        }
+
+        .cell {
+            border: 1px dashed #b2bec3;
+            box-sizing: border-box;
+            width: 100px;
+            height: 100px;
+        }
+
+        #pieces-pool {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            min-height: 110px;
+            padding: 10px;
+            background: #f5f6fa;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .piece {
+            width: 100px;
+            height: 100px;
+            cursor: grab;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+            border-radius: 4px;
+            background-size: 300px 300px; 
+        }
+
+        /* Étape 3 : Message Final */
+        #step-3 h2 {
+            color: #e84393;
+            font-size: 2.2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🌹 Mission : Fête des Mères 🌹</h1>
+
+    <div id="step-1" class="step-container">
+        <h2>🔒 Étape 1 : Prouve ton identité</h2>
+        <p id="enigma-question"><strong>Question :</strong> Quel est le nom de notre chien ? 🐶</p>
+        <input type="text" id="answer-input" placeholder="Ta réponse ici..." autocomplete="off">
+        <br>
+        <button onclick="verifyAnswer()">Valider la réponse</button>
+        <p id="error-message" class="hidden">❌ Ce n'est pas ça... Réessaie ! 🤔</p>
+    </div>
+
+    <div id="step-2" class="step-container hidden">
+        <h2>🧩 Étape 2 : Reconstitue le souvenir</h2>
+        <p>Glisse les pièces sur le plateau ci-dessous dans le bon ordre.</p>
+        
+        <div id="board"></div>
+        <div id="pieces-pool"></div>
+    </div>
+
+    <div id="step-3" class="step-container hidden">
+        <h2>✨ BONNE FÊTE MAMAN ! ✨</h2>
+        <p>Tu as résolu toutes les énigmes avec brio ! 🏆</p>
+        <p style="font-size: 1.3rem; font-weight: bold; color: #6c5ce7; line-height: 1.6;">
+            "Tu es la clé de notre bonheur au quotidien. Merci d'être une maman aussi formidable. On t'aime fort ! ❤️"
+        </p>
+    </div>
+
+    <script>
+        // ================= CONFIGURATION =================
+        // 1. La réponse à l'énigme
+        const CORRECT_ANSWER = "réglisse"; 
+
+        // 2. L'image du puzzle (Lien URL ou fichier local, ex: "notre_chien.jpg")
+        const IMAGE_URL = "https://images.unsplash.com/photo-1526047932273-341f2a7631f9?q=80&w=600&auto=format&fit=crop"; 
+        // =================================================
+
+
+        // GESTION DE L'ÉTAPE 1
+        function verifyAnswer() {
+            const input = document.getElementById('answer-input').value.toLowerCase().trim();
+            const errorMsg = document.getElementById('error-message');
+            
+            // Nettoyage des accents pour que "Réglisse", "reglisse" ou "RÉGLISSE" fonctionnent tous
+            const cleanInput = input.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            const cleanAnswer = CORRECT_ANSWER.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+            if (cleanInput === cleanAnswer) {
+                document.getElementById('step-1').classList.add('hidden');
+                document.getElementById('step-2').classList.remove('hidden');
+                initPuzzle(); 
+            } else {
+                errorMsg.classList.remove('hidden');
+            }
+        }
+
+        // GESTION DE L'ÉTAPE 2 (PUZZLE)
+        function initPuzzle() {
+            const board = document.getElementById('board');
+            const pool = document.getElementById('pieces-pool');
+
+            let pieces = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+            let shuffledPieces = [...pieces];
+            
+            for (let i = shuffledPieces.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffledPieces[i], shuffledPieces[j]] = [shuffledPieces[j], shuffledPieces[i]];
+            }
+
+            for (let i = 0; i < 9; i++) {
+                const cell = document.createElement('div');
+                cell.classList.add('cell');
+                cell.dataset.index = i;
+                cell.addEventListener('dragover', (e) => e.preventDefault());
+                cell.addEventListener('drop', drop);
+                board.appendChild(cell);
+            }
+
+            shuffledPieces.forEach(index => {
+                const piece = document.createElement('div');
+                piece.classList.add('piece');
+                piece.id = `piece-${index}`;
+                piece.dataset.correctIndex = index;
+                piece.draggable = true;
+
+                const row = Math.floor(index / 3);
+                const col = index % 3;
+                piece.style.backgroundImage = `url('${IMAGE_URL}')`;
+                piece.style.backgroundPosition = `-${col * 100}px -${row * 100}px`;
+
+                piece.addEventListener('dragstart', (e) => e.dataTransfer.setData("text", e.target.id));
+                pool.appendChild(piece);
+            });
+
+            pool.addEventListener('dragover', (e) => e.preventDefault());
+            pool.addEventListener('drop', (e) => {
+                e.preventDefault();
+                const id = e.dataTransfer.getData("text");
+                const piece = document.getElementById(id);
+                if(e.target === pool || pool.contains(e.target)) pool.appendChild(piece);
+            });
+        }
+
+        function drop(e) {
+            e.preventDefault();
+            const id = e.dataTransfer.getData("text");
+            const piece = document.getElementById(id);
+            if (e.target.classList.contains('cell') && e.target.children.length === 0) {
+                e.target.appendChild(piece);
+                checkVictory();
+            }
+        }
+
+        function checkVictory() {
+            const cells = document.querySelectorAll('.cell');
+            let correctCount = 0;
+
+            cells.forEach(cell => {
+                const piece = cell.firstElementChild;
+                if (piece && cell.dataset.index === piece.dataset.correctIndex) {
+                    correctCount++;
+                }
+            });
+
+            if (correctCount === 9) {
+                setTimeout(() => {
+                    document.getElementById('step-2').classList.add('hidden');
+                    document.getElementById('step-3').classList.remove('hidden');
+                }, 400);
+            }
+        }
+    </script>
+</body>
+</html>
